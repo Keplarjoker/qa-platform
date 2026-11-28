@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+allure-results/
+allure-report/
+
+# 运行时数据（被测系统的 sqlite 文件）
+data/
+*.db
+
+# 环境与编辑器
+.env
+.idea/
+.vscode/
+*.log

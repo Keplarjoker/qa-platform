@@ -1,0 +1,19 @@
+services:
+  api:
+    build: .
+    image: qa-demo-api:1.0
+    container_name: qa-demo-api
+    ports:
+      - "8000:8000"
+    environment:
+      TZ: Asia/Shanghai
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health')"
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
