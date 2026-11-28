@@ -49,23 +49,26 @@ flowchart LR
 ## 快速开始
 
 ```bash
-# 1. 起被测服务
+### 1. 启动被测服务
+
+```bash
 docker compose up -d --build
-docker compose ps          # 等 api 变成 healthy
+docker compose ps            # 等 api 状态变成 healthy，一般 20 秒内
+docker compose logs -f api   # 起不来时看这个
 
 # 2. 测试环境
-python -m venv .venv
-source .venv/Scripts/activate     # Windows；macOS/Linux: source .venv/bin/activate
+python -m venv .venv         # 已有 .venv 就跳过这行
+source .venv/Scripts/activate
 pip install -r requirements.txt
-cp .env.example .env     # macOS/Linux: cp .env.example .env
+cp .env.example .env
 
 # 3. 跑测试
-pytest -v
+python -m pytest -v
 ```
 
-预期：`test_health.py` 两条用例通过，`test_auth.py` / `test_order.py` 尚无用例（0 collected）。
+预期：`tests/test_health.py` 两条用例通过；`tests/test_auth.py` 与 `tests/test_order.py` 目前是待实现的用例清单，采集结果为 0 collected。
 
-接口文档：服务起来后访问 http://localhost:8000/docs
+接口文档：服务启动后访问 [http://localhost:8000/docs]
 
 ## 完成度
 
