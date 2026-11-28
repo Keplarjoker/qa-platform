@@ -55,9 +55,9 @@ docker compose ps          # 等 api 变成 healthy
 
 # 2. 测试环境
 python -m venv .venv
-.venv\Scripts\activate     # Windows；macOS/Linux: source .venv/bin/activate
+source .venv/Scripts/activate     # Windows；macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-copy .env.example .env     # macOS/Linux: cp .env.example .env
+cp .env.example .env     # macOS/Linux: cp .env.example .env
 
 # 3. 跑测试
 pytest -v
