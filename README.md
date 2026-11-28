@@ -1,4 +1,5 @@
 # qa-platform
+![CI](https://github.com/Keplarjoker/qa-platform/actions/workflows/ci.yml/badge.svg)
 
 接口自动化测试平台（实习简历项目）。基于 pytest + requests 的分层接口测试框架，
 配套一个自建的被测系统（FastAPI）与 Docker 化运行环境。
