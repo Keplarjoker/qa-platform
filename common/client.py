@@ -22,17 +22,47 @@ class ApiClient:
         kwargs.setdefault("timeout", self.timeout)
         headers = dict(kwargs.pop("headers", None) or {})
 
-        # TODO(任务1-①): 如果 self.token 存在，自动加上 Authorization: Bearer <token>
-        #   提示：用 headers.setdefault，别覆盖调用方显式传入的头
+        if self.token:
+            headers.setdefault("Authorization", f"Bearer {self.token}")
 
-        started = time.perf_counter()
-        resp = self.session.request(method, url, headers=headers, **kwargs)
-        cost = (time.perf_counter() - started) * 1000
-        log.info("%-6s %-32s -> %s  %.0fms", method.upper(), path, resp.status_code, cost)
+        attempts = 2 if method.upper() == "GET" else 0
 
-        # TODO(任务1-②): 只对 GET 做失败重试（5xx / 连接异常），最多 2 次，间隔 0.3s 递增
-        #   提示：手动加循环比直接用 urllib3.Retry 更好讲，面试官会问"为什么要区分 GET/POST"
-        return resp
+        for attempt in range(attempts + 1):
+            try:
+                started = time.perf_counter()
+                resp = self.session.request(method, url, headers=headers, **kwargs)
+                cost = (time.perf_counter() - started) * 1000
+            except requests.ConnectionError:
+                if attempt < attempts:
+                    delay = 0.3 * (2 ** attempt)
+                    log.warning(
+                        "%-6s %-32s 连接失败，%.1fs 后重试（%s/%s）",
+                        method.upper(), path, delay, attempt + 1, attempts,
+                    )
+                    time.sleep(delay)
+                    continue
+                log.error(
+                    "%-6s %-32s 连接失败，重试 %s 次后放弃",
+                    method.upper(), path, attempts,
+                )
+                raise
+
+            log.info(
+                "%-6s %-32s -> %s  %.0fms",
+                method.upper(), path, resp.status_code, cost,
+            )
+
+            if resp.status_code >= 500 and attempt < attempts:
+                delay = 0.3 * (2 ** attempt)
+                log.warning(
+                    "%-6s %-32s -> %s，%.1fs 后重试（%s/%s）",
+                    method.upper(), path, resp.status_code, delay, attempt + 1, attempts,
+                )
+                time.sleep(delay)
+                continue
+
+            return resp
+    
 
     def get(self, path: str, **kwargs) -> requests.Response:
         return self.request("GET", path, **kwargs)
